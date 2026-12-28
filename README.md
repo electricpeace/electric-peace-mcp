@@ -1,5 +1,7 @@
 # Electric Peace MCP Server
 
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-electricpeace-electric-peace-mcp-72fa2b79/badge.svg)](https://www.tensorblock.co/mcp/servers/github-electricpeace-electric-peace-mcp-72fa2b79)
+
 Remote [Model Context Protocol](https://modelcontextprotocol.io) server and agentic ordering API for [Electric Peace](https://electricpeace.xyz), a small shop that makes custom AI assisted art: art QR codes, animated GIFs, avatars, YouTube thumbnails and creator bundles.
 
 - **MCP endpoint:** `https://electricpeace.xyz/mcp` (Streamable HTTP, JSON-RPC 2.0)
