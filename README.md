@@ -1,0 +1,161 @@
+# Electric Peace MCP Server
+
+Remote [Model Context Protocol](https://modelcontextprotocol.io) server and agentic ordering API for [Electric Peace](https://electricpeace.xyz), a small shop that makes custom AI assisted art: art QR codes, animated GIFs, avatars, YouTube thumbnails and creator bundles.
+
+- **MCP endpoint:** `https://electricpeace.xyz/mcp` (Streamable HTTP, JSON-RPC 2.0)
+- **Authentication:** none, no API key
+- **Payment:** Stripe Checkout. Nothing is charged or generated until the buyer pays, and digital files are emailed automatically after payment.
+- **Registry:** listed on the Official MCP Registry as [`xyz.electricpeace/electric-peace`](https://registry.modelcontextprotocol.io/v0/servers?search=electricpeace)
+
+## Connect
+
+The server is remote, so there is nothing to install. Point your MCP client at the URL.
+
+**Cursor, Windsurf and other clients that read `mcp.json` / `mcp_config.json`:**
+
+```json
+{
+  "mcpServers": {
+    "electric-peace": {
+      "url": "https://electricpeace.xyz/mcp"
+    }
+  }
+}
+```
+
+- **Cursor:** Settings, then MCP, then add a new server with the JSON above (or add it to `~/.cursor/mcp.json`).
+- **Windsurf:** add the JSON above to `~/.codeium/windsurf/mcp_config.json`.
+- **Claude Desktop:** Claude Desktop connects to remote servers through Settings, then Connectors, then Add custom connector. Paste `https://electricpeace.xyz/mcp`. If your client only launches local stdio servers, bridge it with [`mcp-remote`](https://www.npmjs.com/package/mcp-remote):
+
+```json
+{
+  "mcpServers": {
+    "electric-peace": {
+      "command": "npx",
+      "args": ["-y", "mcp-remote", "https://electricpeace.xyz/mcp"]
+    }
+  }
+}
+```
+
+- **VS Code (GitHub Copilot):** add to `.vscode/mcp.json`:
+
+```json
+{
+  "servers": {
+    "electric-peace": {
+      "type": "http",
+      "url": "https://electricpeace.xyz/mcp"
+    }
+  }
+}
+```
+
+Test it with curl:
+
+```bash
+curl -X POST https://electricpeace.xyz/mcp \
+  -H "Content-Type: application/json" \
+  -H "Accept: application/json, text/event-stream" \
+  -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
+```
+
+## Tools
+
+| Tool | What it does |
+| --- | --- |
+| `list_products` | Returns product ids, names, live USD prices, required and optional order fields, and delivery details. |
+| `create_order` | Creates an order and returns `order_id`, a Stripe `checkout_url` and `status_url`. Nothing is charged or generated until the buyer pays on Stripe Checkout. |
+| `get_order_status` | Returns `awaiting_payment`, `paid_processing`, `fulfilled` or `expired` for an `order_id`. |
+
+`create_order` inputs:
+
+| Field | Used by | Notes |
+| --- | --- | --- |
+| `product_id` | all | One of `art_qr`, `gif`, `avatar`, `thumb_basic`, `thumb_3pack`, `thumb_5pack`, `gamer_kit`, `starter_pack`. |
+| `customer_email` | all | Where the finished files are emailed. |
+| `prompt` | most products | Plain words description of the art, 3 to 400 characters. |
+| `target_url` | `art_qr`, `starter_pack` | The link the QR code opens. |
+| `prompts` | `thumb_3pack`, `thumb_5pack` | One description per thumbnail. |
+| `thumbnail_prompts` | `starter_pack` | 3 thumbnail descriptions. |
+| `overlay_text` | `thumb_basic` | Optional text on the thumbnail. |
+
+## How an order works
+
+1. The agent calls `list_products` (or reads `GET /api/v1/catalog`) and picks a `product_id`.
+2. The agent calls `create_order`. The server creates a Stripe Checkout Session and stores the request. **No art is generated before payment**, so unpaid or automated calls cannot use up generation capacity. Order creation is limited to 20 requests per IP per minute.
+3. The buyer opens `checkout_url` and pays on Stripe.
+4. The Stripe webhook generates the files and emails them to the buyer, using the same delivery pipeline as website orders.
+5. The agent calls `get_order_status` to follow the order.
+
+## Pricing (live, USD)
+
+| product_id | Product | Price |
+| --- | --- | --- |
+| `art_qr` | Art QR Code (digital) | $10 |
+| `gif` | Custom Animated GIF | $10 |
+| `avatar` | Custom Avatar | $10 |
+| `thumb_basic` | YouTube Thumbnail Basic | $5 |
+| `thumb_3pack` | YouTube Thumbnail 3-Pack | $15 |
+| `thumb_5pack` | YouTube Thumbnail 5-Pack | $20 |
+| `gamer_kit` | Gamer Identity Kit | $15 |
+| `starter_pack` | YouTuber Starter Pack | $25 |
+
+Website checkout only (not orderable through MCP or the API): custom graphic tees from $19.99, custom mugs $12.99, Creator Pass $12/month.
+
+## REST API
+
+The same flow is available over HTTP.
+
+```bash
+# Catalog
+curl https://electricpeace.xyz/api/v1/catalog
+
+# Create an Art QR order
+curl -X POST https://electricpeace.xyz/api/v1/orders \
+  -H "Content-Type: application/json" \
+  -d '{"product_id":"art_qr","customer_email":"buyer@example.com","target_url":"https://example.com","prompt":"a cozy coffee shop at sunrise"}'
+```
+
+Example response (`201 Created`):
+
+```json
+{
+  "order_id": "cs_live_...",
+  "status": "awaiting_payment",
+  "product_id": "art_qr",
+  "amount_usd": 10.0,
+  "currency": "USD",
+  "checkout_url": "https://checkout.stripe.com/c/pay/cs_live_...",
+  "status_url": "https://electricpeace.xyz/api/v1/orders/cs_live_...",
+  "customer_email": "buyer@example.com",
+  "expires_at": 1798000000
+}
+```
+
+```bash
+# Check status
+curl https://electricpeace.xyz/api/v1/orders/ORDER_ID
+```
+
+## Discovery
+
+- Docs for agents: https://electricpeace.xyz/agents
+- llms.txt: https://electricpeace.xyz/llms.txt
+- OpenAPI 3.1: https://electricpeace.xyz/openapi.json
+- UCP commerce manifest: https://electricpeace.xyz/.well-known/ucp
+- AI Catalog: https://electricpeace.xyz/.well-known/ai-catalog.json
+- MCP Server Card: https://electricpeace.xyz/mcp/server-card
+- Catalog JSON: https://electricpeace.xyz/api/v1/catalog
+
+## Workflow templates
+
+- [`workflows/n8n-order-art-qr.json`](workflows/n8n-order-art-qr.json): an n8n workflow that creates an Art QR order through `POST /api/v1/orders` and outputs the Stripe Checkout link. Import it in n8n with "Import from File".
+
+## Contact
+
+electricpeace20@gmail.com
+
+## License
+
+[MIT](LICENSE)
