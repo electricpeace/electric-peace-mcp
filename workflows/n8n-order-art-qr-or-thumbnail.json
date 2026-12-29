@@ -1,0 +1,436 @@
+{
+  "name": "Create Electric Peace art QR code or YouTube thumbnail checkout links",
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "7a1c2a10-4b7e-4d7a-9a51-000000000001",
+      "name": "Start order",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "7a1c2a10-4b7e-4d7a-9a51-000000000002",
+              "name": "product_id",
+              "type": "string",
+              "value": "art_qr"
+            },
+            {
+              "id": "7a1c2a10-4b7e-4d7a-9a51-000000000003",
+              "name": "customer_email",
+              "type": "string",
+              "value": "buyer@example.com"
+            },
+            {
+              "id": "7a1c2a10-4b7e-4d7a-9a51-000000000004",
+              "name": "description",
+              "type": "string",
+              "value": "a cozy coffee shop at sunrise"
+            },
+            {
+              "id": "7a1c2a10-4b7e-4d7a-9a51-000000000005",
+              "name": "target_url",
+              "type": "string",
+              "value": "https://example.com"
+            },
+            {
+              "id": "7a1c2a10-4b7e-4d7a-9a51-000000000006",
+              "name": "overlay_text",
+              "type": "string",
+              "value": ""
+            },
+            {
+              "id": "7a1c2a10-4b7e-4d7a-9a51-000000000007",
+              "name": "max_price_usd",
+              "type": "number",
+              "value": 10
+            },
+            {
+              "id": "7a1c2a10-4b7e-4d7a-9a51-000000000008",
+              "name": "create_checkout",
+              "type": "boolean",
+              "value": false
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "7a1c2a10-4b7e-4d7a-9a51-000000000009",
+      "name": "Set order details",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://electricpeace.xyz/api/v1/catalog",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "7a1c2a10-4b7e-4d7a-9a51-000000000010",
+      "name": "Get live catalog",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const cfg = $('Set order details').first().json;\nconst response = $input.first().json;\nconst catalog = response.body;\nconst errors = [];\nconst clean = (v) => String(v ?? '').trim().split(/\\s+/).filter(Boolean).join(' ');\n\nconst productId = clean(cfg.product_id);\nconst email = clean(cfg.customer_email).toLowerCase();\nconst prompt = clean(cfg.description);\nconst target = clean(cfg.target_url);\nconst overlay = clean(cfg.overlay_text);\nconst budget = Number(cfg.max_price_usd);\n\nif (!['art_qr', 'thumb_basic'].includes(productId)) {\n  errors.push('product_id must be art_qr or thumb_basic.');\n}\nif (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 200 || email === 'buyer@example.com') {\n  errors.push('Enter your delivery email in customer_email.');\n}\nif (prompt.length < 3 || prompt.length > 400) {\n  errors.push('Describe the artwork in 3 to 400 characters.');\n}\nif (productId === 'art_qr') {\n  if (!/^https?:\\/\\/[^\\s/?#]+\\.[^\\s/?#]+(?:[/?#][^\\s]*)?$/i.test(target) || /^https?:\\/\\/(?:www\\.)?example\\.com(?:[/?#]|$)/i.test(target)) {\n    errors.push('Enter the http or https link that the art QR code should open.');\n  }\n}\nif (productId === 'thumb_basic' && overlay.length > 60) {\n  errors.push('Thumbnail overlay text must be 60 characters or fewer.');\n}\nif (!Number.isFinite(budget) || budget <= 0) {\n  errors.push('max_price_usd must be a positive number.');\n}\n\nlet product;\nif (response.statusCode !== 200 || !catalog || !Array.isArray(catalog.products)) {\n  errors.push('Could not read the Electric Peace catalog. No order was created. Try again later.');\n} else {\n  product = catalog.products.find((p) => p.id === productId);\n  if (!product && ['art_qr', 'thumb_basic'].includes(productId)) {\n    errors.push('The selected product is not in the current catalog.');\n  } else if (product) {\n    if (product.currency !== 'USD' || typeof product.price_usd !== 'number') {\n      errors.push('The catalog did not return a USD price.');\n    } else if (product.price_usd > budget) {\n      errors.push('The current price of $' + product.price_usd.toFixed(2) + ' exceeds your maximum price.');\n    }\n  }\n}\n\nif (errors.length) {\n  return [{ json: { valid: false, status: 'needs_correction', errors } }];\n}\n\nconst order = { product_id: productId, customer_email: email, prompt };\nif (productId === 'art_qr') order.target_url = target;\nif (productId === 'thumb_basic' && overlay) order.overlay_text = overlay;\n\nif (cfg.create_checkout !== true) {\n  return [{ json: {\n    valid: false,\n    status: 'preview',\n    product_id: productId,\n    product: product.name,\n    price_usd: product.price_usd,\n    currency: 'USD',\n    order,\n    message: 'No order was created. Set create_checkout to true and run again to create a checkout link.'\n  } }];\n}\n\nreturn [{ json: { valid: true, order, expected_price_usd: product.price_usd } }];\n"
+      },
+      "id": "7a1c2a10-4b7e-4d7a-9a51-000000000011",
+      "name": "Validate order and price",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        760,
+        200
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7a1c2a10-4b7e-4d7a-9a51-000000000012",
+              "leftValue": "={{ $json.valid }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7a1c2a10-4b7e-4d7a-9a51-000000000013",
+      "name": "Create checkout now?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        980,
+        200
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "7a1c2a10-4b7e-4d7a-9a51-000000000014",
+      "name": "Show preview or corrections",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        420
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://electricpeace.xyz/api/v1/orders",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.order) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "7a1c2a10-4b7e-4d7a-9a51-000000000015",
+      "name": "Create unpaid order",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1500,
+        100
+      ],
+      "onError": "continueRegularOutput",
+      "retryOnFail": false
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const response = $input.first().json;\nconst body = response.body && typeof response.body === 'object' ? response.body : {};\nconst expected = $('Validate order and price').first().json.expected_price_usd;\n\nif (response.statusCode === 201 && body.order_id && typeof body.checkout_url === 'string' &&\n    body.checkout_url.startsWith('https://checkout.stripe.com/')) {\n  const changed = body.amount_usd !== expected;\n  return [{ json: {\n    success: true,\n    status: body.status,\n    product_id: body.product_id,\n    order_id: body.order_id,\n    amount_usd: body.amount_usd,\n    currency: body.currency,\n    checkout_url: body.checkout_url,\n    status_url: body.status_url,\n    expires_at: body.expires_at,\n    message: changed\n      ? 'The price changed after validation. Review the amount on Stripe Checkout before paying.'\n      : 'Open the Stripe Checkout link to pay. Digital files are emailed automatically after payment.'\n  } }];\n}\n\nreturn [{ json: {\n  success: false,\n  status: 'order_error',\n  http_status: response.statusCode ?? null,\n  details: body.details ?? body.error ?? response.error ?? 'No usable checkout response.',\n  message: response.statusCode === 400 || response.statusCode === 422\n    ? 'Correct the order details before running again.'\n    : 'The order was not retried. If a checkout link was already received, check that order before running again, because another run can create a separate order.'\n} }];\n"
+      },
+      "id": "7a1c2a10-4b7e-4d7a-9a51-000000000016",
+      "name": "Read order response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1720,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "7a1c2a10-4b7e-4d7a-9a51-000000000017",
+              "leftValue": "={{ $json.success }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7a1c2a10-4b7e-4d7a-9a51-000000000018",
+      "name": "Checkout available?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1940,
+        100
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "7a1c2a10-4b7e-4d7a-9a51-000000000019",
+      "name": "Show checkout link",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "7a1c2a10-4b7e-4d7a-9a51-000000000020",
+      "name": "Show order error",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        2160,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### How it works\nThis workflow helps businesses and creators order an Electric Peace art QR code or YouTube thumbnail. Start it manually to read the live catalog, check your order details and budget, and create an unpaid order. It returns a Stripe Checkout link. Nothing is charged or generated before payment. Electric Peace emails the finished file after payment.\n\n### Setup\nNo Electric Peace API key or n8n credentials are needed. In **Set order details**, enter your delivery email, choose **art_qr** or **thumb_basic**, describe original artwork, and set your maximum price in USD. For an art QR code, enter the destination link. Run once with **create_checkout** off to review the result, then turn it on and run again to create checkout.\n\n### Customization\nOpen each successful checkout link yourself to pay. Each creation creates a separate order; duplicate requests are not detected automatically. The workflow handles one order per run and does not poll for delivery. See https://electricpeace.xyz/agents for the API.",
+        "width": 650,
+        "height": 600,
+        "color": 1
+      },
+      "id": "7a1c2a10-4b7e-4d7a-9a51-000000000021",
+      "name": "Note 21",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -650
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Configure and price the order\nEdit the order details here. The workflow reads current prices without creating an order.",
+        "width": 720,
+        "height": 340,
+        "color": 7
+      },
+      "id": "7a1c2a10-4b7e-4d7a-9a51-000000000022",
+      "name": "Note 22",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        70
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Validate before ordering\nInvalid details and preview-only runs stop here with an explanation.",
+        "width": 700,
+        "height": 520,
+        "color": 7
+      },
+      "id": "7a1c2a10-4b7e-4d7a-9a51-000000000023",
+      "name": "Note 23",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        70
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Create and review checkout\nOpen the returned Stripe link to pay. Order creation is never retried automatically.",
+        "width": 930,
+        "height": 520,
+        "color": 7
+      },
+      "id": "7a1c2a10-4b7e-4d7a-9a51-000000000024",
+      "name": "Note 24",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        1450,
+        -130
+      ]
+    }
+  ],
+  "connections": {
+    "Start order": {
+      "main": [
+        [
+          {
+            "node": "Set order details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set order details": {
+      "main": [
+        [
+          {
+            "node": "Get live catalog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get live catalog": {
+      "main": [
+        [
+          {
+            "node": "Validate order and price",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate order and price": {
+      "main": [
+        [
+          {
+            "node": "Create checkout now?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create checkout now?": {
+      "main": [
+        [
+          {
+            "node": "Create unpaid order",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show preview or corrections",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create unpaid order": {
+      "main": [
+        [
+          {
+            "node": "Read order response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read order response": {
+      "main": [
+        [
+          {
+            "node": "Checkout available?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Checkout available?": {
+      "main": [
+        [
+          {
+            "node": "Show checkout link",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show order error",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}

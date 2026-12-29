@@ -9,7 +9,7 @@ Remote [Model Context Protocol](https://modelcontextprotocol.io) server and agen
 
 ## Connect
 
-The server is remote, so there is nothing to install. Point your MCP client at the URL.
+The server is remote, so you can connect directly to the URL. For clients that only support local stdio servers, use the npx package below.
 
 **Cursor, Windsurf and other clients that read `mcp.json` / `mcp_config.json`:**
 
@@ -59,6 +59,35 @@ curl -X POST https://electricpeace.xyz/mcp \
   -H "Accept: application/json, text/event-stream" \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}'
 ```
+
+### Use npx with stdio clients
+
+[![Electric Peace MCP connector](https://glama.ai/mcp/connectors/xyz.electricpeace/electric-peace/badges/score.svg)](https://glama.ai/mcp/connectors/xyz.electricpeace/electric-peace)
+
+The `electric-peace-mcp` package is a lightweight, zero-dependency bridge to the same live server. Requires Node.js 18 or later. Use this configuration in Claude Desktop or another client that launches local stdio servers:
+
+```json
+{
+  "mcpServers": {
+    "electric-peace": {
+      "command": "npx",
+      "args": ["-y", "electric-peace-mcp"]
+    }
+  }
+}
+```
+
+Claude Code:
+
+```bash
+claude mcp add electric-peace -- npx -y electric-peace-mcp
+```
+
+On Windows, if your client cannot launch `npx` directly, set `"command"` to `"cmd"` and `"args"` to `["/c", "npx", "-y", "electric-peace-mcp"]`.
+
+You can also run the package directly from GitHub by using `["-y", "github:electricpeace/electric-peace-mcp"]` as the `args` value.
+
+The bridge forwards MCP messages without changing product data or prices. It does not store order details or automatically retry requests.
 
 ## Tools
 
@@ -151,6 +180,15 @@ curl https://electricpeace.xyz/api/v1/orders/ORDER_ID
 ## Workflow templates
 
 - [`workflows/n8n-order-art-qr.json`](workflows/n8n-order-art-qr.json): an n8n workflow that creates an Art QR order through `POST /api/v1/orders` and outputs the Stripe Checkout link. Import it in n8n with "Import from File".
+
+## Development
+
+```bash
+npm test
+npm pack --dry-run
+```
+
+- [`workflows/n8n-order-art-qr-or-thumbnail.json`](workflows/n8n-order-art-qr-or-thumbnail.json): an n8n workflow for an art QR code or a single YouTube thumbnail. It checks the live catalog and your budget, offers a preview without creating an order, and returns a Stripe Checkout link when you choose to create one.
 
 ## Contact
 

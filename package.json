@@ -1,0 +1,42 @@
+{
+  "name": "electric-peace-mcp",
+  "version": "1.0.0",
+  "description": "Stdio MCP bridge for ordering custom art QR codes, GIFs, avatars and YouTube thumbnails from Electric Peace.",
+  "type": "module",
+  "bin": {
+    "electric-peace-mcp": "bin/cli.js"
+  },
+  "files": [
+    "bin/cli.js",
+    "LICENSE",
+    "README.md"
+  ],
+  "scripts": {
+    "start": "node bin/cli.js",
+    "test": "node --test test/cli.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "electric-peace",
+    "qr-code",
+    "youtube-thumbnails",
+    "gif"
+  ],
+  "homepage": "https://electricpeace.xyz/agents",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/electricpeace/electric-peace-mcp.git"
+  },
+  "bugs": {
+    "url": "https://github.com/electricpeace/electric-peace-mcp/issues"
+  },
+  "license": "MIT",
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}
