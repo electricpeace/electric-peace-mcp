@@ -90,6 +90,8 @@ claude mcp add electric-peace -- npx -y github:electricpeace/electric-peace-mcp
 
 On Windows, if your client cannot launch `npx` directly, set `"command"` to `"cmd"` and `"args"` to `["/c", "npx", "-y", "github:electricpeace/electric-peace-mcp"]`.
 
+Listed on Glama: [electric-peace-mcp MCP server](https://glama.ai/mcp/servers/electricpeace/electric-peace-mcp), where you can browse the server's tools, check its quality score, and test it online with MCP Inspector.
+
 The bridge forwards MCP messages without changing product data or prices. It does not store order details or automatically retry requests.
 
 ## Tools
