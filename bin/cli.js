@@ -7,7 +7,7 @@ const { version } = JSON.parse(readFileSync(new URL("../package.json", import.me
 
 const args = process.argv.slice(2);
 if (args.includes("--help") || args.includes("-h")) {
-  console.log("electric-peace-mcp\n\nStdio MCP server that forwards requests to " + ENDPOINT + ".\nNo API key is required. Docs: https://electricpeace.xyz/agents\n\nUsage:\n  npx -y electric-peace-mcp\n\nOptions:\n  -h, --help     Show this help\n  -v, --version  Show the version");
+  console.log("electric-peace-mcp\n\nStdio MCP server that forwards requests to " + ENDPOINT + ".\nNo API key is required. Docs: https://electricpeace.xyz/agents\n\nUsage:\n  npx -y github:electricpeace/electric-peace-mcp\n\nOptions:\n  -h, --help     Show this help\n  -v, --version  Show the version");
   process.exit(0);
 }
 if (args.includes("--version") || args.includes("-v")) {

@@ -2,6 +2,9 @@
 
 Remote [Model Context Protocol](https://modelcontextprotocol.io) server and agentic ordering API for [Electric Peace](https://electricpeace.xyz), a small shop that makes custom AI assisted art: art QR codes, animated GIFs, avatars, YouTube thumbnails and creator bundles.
 
+![Demo of an AI agent ordering a $10 Electric Peace Art QR code and receiving a Stripe Checkout link](assets/electric-peace-mcp-demo.gif)
+
+
 - **MCP endpoint:** `https://electricpeace.xyz/mcp` (Streamable HTTP, JSON-RPC 2.0)
 - **Authentication:** none, no API key
 - **Payment:** Stripe Checkout. Nothing is charged or generated until the buyer pays, and digital files are emailed automatically after payment.
@@ -71,7 +74,7 @@ The `electric-peace-mcp` package is a lightweight, zero-dependency bridge to the
   "mcpServers": {
     "electric-peace": {
       "command": "npx",
-      "args": ["-y", "electric-peace-mcp"]
+      "args": ["-y", "github:electricpeace/electric-peace-mcp"]
     }
   }
 }
@@ -80,12 +83,10 @@ The `electric-peace-mcp` package is a lightweight, zero-dependency bridge to the
 Claude Code:
 
 ```bash
-claude mcp add electric-peace -- npx -y electric-peace-mcp
+claude mcp add electric-peace -- npx -y github:electricpeace/electric-peace-mcp
 ```
 
-On Windows, if your client cannot launch `npx` directly, set `"command"` to `"cmd"` and `"args"` to `["/c", "npx", "-y", "electric-peace-mcp"]`.
-
-You can also run the package directly from GitHub by using `["-y", "github:electricpeace/electric-peace-mcp"]` as the `args` value.
+On Windows, if your client cannot launch `npx` directly, set `"command"` to `"cmd"` and `"args"` to `["/c", "npx", "-y", "github:electricpeace/electric-peace-mcp"]`.
 
 The bridge forwards MCP messages without changing product data or prices. It does not store order details or automatically retry requests.
 
