@@ -124,7 +124,7 @@ The bridge forwards MCP messages without changing product data or prices. It doe
 
 ## After payment
 
-Nothing is charged or generated until the buyer pays on Stripe Checkout. An unpaid checkout link expires after 24 hours. After payment, generation starts and a download link is emailed to `customer_email`, usually within a minute for an art QR code and usually within minutes for other products.
+Nothing is charged or generated until the buyer pays on Stripe Checkout. An unpaid checkout link expires after 24 hours. After payment, generation starts and a download link is emailed to `customer_email`.
 
 `get_order_status` takes the `order_id` and returns a status plus a delivery note. It does not return the download link.
 
