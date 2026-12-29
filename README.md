@@ -96,7 +96,7 @@ The bridge forwards MCP messages without changing product data or prices. It doe
 | --- | --- |
 | `list_products` | Returns product ids, names, live USD prices, required and optional order fields, and delivery details. |
 | `create_order` | Creates an order and returns `order_id`, a Stripe `checkout_url` and `status_url`. Nothing is charged or generated until the buyer pays on Stripe Checkout. |
-| `get_order_status` | Returns `awaiting_payment`, `paid_processing`, `fulfilled` or `expired` for an `order_id`. |
+| `get_order_status` | Checks an `order_id` from `create_order`. Returns the status and a delivery note, not the download link. |
 
 `create_order` inputs:
 
@@ -117,6 +117,21 @@ The bridge forwards MCP messages without changing product data or prices. It doe
 3. The buyer opens `checkout_url` and pays on Stripe.
 4. The Stripe webhook generates the files and emails them to the buyer, using the same delivery pipeline as website orders.
 5. The agent calls `get_order_status` to follow the order.
+
+## After payment
+
+Nothing is charged or generated until the buyer pays on Stripe Checkout. An unpaid checkout link expires after 24 hours. After payment, generation starts and a download link is emailed to `customer_email`, usually within a minute for an art QR code and usually within minutes for other products.
+
+`get_order_status` takes the `order_id` and returns a status plus a delivery note. It does not return the download link.
+
+- `awaiting_payment`: checkout is unpaid and still open.
+- `paid_processing`: payment was received, and the files are being made and emailed, or delivery is being finished by hand.
+- `fulfilled`: the files were emailed to `customer_email`.
+- `expired`: the checkout link expired before payment, so create a new order.
+
+If `order_id` is lost, the finished files are still in the delivery email. For help, contact electricpeace20@gmail.com. All sales are final and refunds are not offered. See https://electricpeace.xyz/refund.
+
+An art QR code needs `prompt` and one of `target_url`, `target_email`, or `social_platform` plus `social_handle`.
 
 ## Pricing (live, USD)
 

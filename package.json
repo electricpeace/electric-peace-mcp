@@ -1,6 +1,6 @@
 {
   "name": "electric-peace-mcp",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Stdio MCP bridge for ordering custom art QR codes, GIFs, avatars and YouTube thumbnails from Electric Peace.",
   "type": "module",
   "bin": {

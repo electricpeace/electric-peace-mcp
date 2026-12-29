@@ -71,5 +71,5 @@ test("help and version work", () => {
   assert.equal(help.status, 0);
   assert.match(help.stdout, /electricpeace.xyz/);
   const ver = spawnSync(process.execPath, [cli, "--version"], { encoding: "utf8" });
-  assert.equal(ver.stdout.trim(), "1.0.0");
+  assert.equal(ver.stdout.trim(), "1.0.1");
 });
