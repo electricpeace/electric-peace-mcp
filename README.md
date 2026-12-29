@@ -193,6 +193,14 @@ curl https://electricpeace.xyz/api/v1/orders/ORDER_ID
 - MCP Server Card: https://electricpeace.xyz/mcp/server-card
 - Catalog JSON: https://electricpeace.xyz/api/v1/catalog
 
+## Product guides
+
+- Guides hub: https://electricpeace.xyz/guides
+- Art QR codes: https://electricpeace.xyz/art-qr-code
+- YouTube thumbnails: https://electricpeace.xyz/youtube-thumbnails
+- Custom animated GIFs: https://electricpeace.xyz/custom-gifs
+- Custom avatars: https://electricpeace.xyz/custom-avatars
+
 ## Workflow templates
 
 - [`workflows/n8n-order-art-qr.json`](workflows/n8n-order-art-qr.json): an n8n workflow that creates an Art QR order through `POST /api/v1/orders` and outputs the Stripe Checkout link. Import it in n8n with "Import from File".
