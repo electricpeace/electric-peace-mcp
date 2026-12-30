@@ -205,6 +205,21 @@ curl https://electricpeace.xyz/api/v1/orders/ORDER_ID
 - Custom animated GIFs: https://electricpeace.xyz/custom-gifs
 - Custom avatars: https://electricpeace.xyz/custom-avatars
 
+
+## Builder referral program
+
+AI agent builders can earn 20% of Electric Peace sales their agents bring in. There is no fee to join.
+
+- Pass `ref=<builder-id>` when creating an order with the MCP `create_order` tool or `POST /api/v1/orders`. `utm_source` is accepted as an alias. On website checkout links, add `?utm_source=<builder-id>`.
+- Payout is 20% of the net paid order amount, paid monthly once a builder's balance reaches $20, by PayPal or Wise, from revenue only.
+- Sign up by emailing electricpeace20@gmail.com with your ref id.
+- Only paid orders count. Unpaid checkout links do not.
+
+Templates:
+
+- [n8n workflow: thumbnail order from a new YouTube upload or RSS item](workflows/n8n-youtube-rss-thumbnail.json)
+- [Claude or Cursor skill: Art QR for a local business](skills/electric-peace-art-qr/SKILL.md)
+
 ## Workflow templates
 
 - [`workflows/n8n-order-art-qr.json`](workflows/n8n-order-art-qr.json): an n8n workflow that creates an Art QR order through `POST /api/v1/orders` and outputs the Stripe Checkout link. Import it in n8n with "Import from File".

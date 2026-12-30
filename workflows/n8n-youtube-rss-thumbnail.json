@@ -1,0 +1,282 @@
+{
+  "name": "Electric Peace thumbnail from a new YouTube upload",
+  "nodes": [
+    {
+      "parameters": {
+        "feedUrl": "https://www.youtube.com/feeds/videos.xml?channel_id=YOUR_CHANNEL_ID"
+      },
+      "id": "a1000000-0000-4000-8000-000000000001",
+      "name": "New YouTube upload or RSS item",
+      "type": "n8n-nodes-base.rssFeedReadTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a1000000-0000-4000-8000-000000000002",
+              "name": "customer_email",
+              "type": "string",
+              "value": "buyer@example.com"
+            },
+            {
+              "id": "a1000000-0000-4000-8000-000000000003",
+              "name": "ref",
+              "type": "string",
+              "value": "YOUR_BUILDER_ID"
+            },
+            {
+              "id": "a1000000-0000-4000-8000-000000000004",
+              "name": "create_checkout",
+              "type": "boolean",
+              "value": false
+            },
+            {
+              "id": "a1000000-0000-4000-8000-000000000005",
+              "name": "video_title",
+              "type": "string",
+              "value": "={{ $json.title || 'new video' }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000006",
+      "name": "Set builder details",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "https://electricpeace.xyz/api/v1/catalog",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000007",
+      "name": "Get live catalog",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const cfg = $('Set builder details').first().json;\nconst response = $input.first().json;\nconst catalog = response.body || {};\nconst products = Array.isArray(catalog.products) ? catalog.products : [];\nconst thumb = products.find(p => p.id === 'thumb_basic');\nconst errors = [];\nconst email = String(cfg.customer_email || '').trim().toLowerCase();\nconst ref = String(cfg.ref || '').trim().toLowerCase();\nconst title = String(cfg.video_title || 'new video').replace(/\\s+/g, ' ').trim().slice(0, 300);\nif (!thumb) errors.push('thumb_basic is not in the live catalog.');\nif (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) errors.push('Set a valid customer_email.');\nif (ref && ref !== 'your_builder_id' && !/^[a-z0-9][a-z0-9._-]{0,63}$/.test(ref)) errors.push('ref must be 1 to 64 characters: lowercase letters, numbers, dot, underscore, or hyphen.');\nconst prompt = ('YouTube thumbnail for: ' + title).slice(0, 400);\nconst order = { product_id: 'thumb_basic', customer_email: email, prompt };\nif (ref && ref !== 'your_builder_id') order.ref = ref;\nreturn [{ json: {\n  preview: errors.length === 0,\n  create_checkout: Boolean(cfg.create_checkout) && errors.length === 0,\n  product_id: 'thumb_basic',\n  product_name: thumb ? thumb.name : null,\n  price_usd: thumb ? thumb.price_usd : null,\n  prompt,\n  ref: order.ref || null,\n  note: 'Electric Peace does not generate the thumbnail before payment. This preview checks the live catalog and prepares the order. The finished file is emailed after the buyer pays.',\n  errors,\n  order\n}}];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000008",
+      "name": "Build thumbnail preview",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        720,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1000000-0000-4000-8000-000000000009",
+              "leftValue": "={{ $json.create_checkout }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a1000000-0000-4000-8000-000000000010",
+      "name": "Create checkout now?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://electricpeace.xyz/api/v1/orders",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.order) }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "fullResponse": true,
+              "neverError": true,
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "id": "a1000000-0000-4000-8000-000000000011",
+      "name": "Create unpaid order",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1200,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForAllItems",
+        "language": "javaScript",
+        "jsCode": "const response = $input.first().json;\nconst body = response.body && typeof response.body === 'object' ? response.body : {};\nconst preview = $('Build thumbnail preview').first().json;\nif (response.statusCode === 201 && typeof body.checkout_url === 'string' && body.checkout_url.startsWith('https://checkout.stripe.com/')) {\n  return [{ json: { success: true, status: body.status, order_id: body.order_id, amount_usd: body.amount_usd, checkout_url: body.checkout_url, ref: preview.ref, prompt: preview.prompt } }];\n}\nreturn [{ json: { success: false, statusCode: response.statusCode, error: body.error || 'order_failed', details: body.details || null } }];"
+      },
+      "id": "a1000000-0000-4000-8000-000000000012",
+      "name": "Return checkout link",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1440,
+        -120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "a1000000-0000-4000-8000-000000000013",
+      "name": "Show preview only",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1200,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "content": "### YouTube thumbnail referral template\nWhen a YouTube channel RSS feed has a new upload, this workflow reads the live Electric Peace catalog and prepares a YouTube thumbnail order ($5).\n\nReplace YOUR_CHANNEL_ID, buyer@example.com, and YOUR_BUILDER_ID.\n\ncreate_checkout is off by default, so a run only returns the catalog preview. Turn it on to create an unpaid order and return the Stripe Checkout link. Nothing is charged before payment.\n\nPass your builder ref so paid orders can be credited under the builder referral program: https://electricpeace.xyz/agents",
+        "width": 520,
+        "height": 360
+      },
+      "id": "a1000000-0000-4000-8000-000000000014",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -280
+      ]
+    }
+  ],
+  "connections": {
+    "New YouTube upload or RSS item": {
+      "main": [
+        [
+          {
+            "node": "Set builder details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Set builder details": {
+      "main": [
+        [
+          {
+            "node": "Get live catalog",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get live catalog": {
+      "main": [
+        [
+          {
+            "node": "Build thumbnail preview",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build thumbnail preview": {
+      "main": [
+        [
+          {
+            "node": "Create checkout now?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create checkout now?": {
+      "main": [
+        [
+          {
+            "node": "Create unpaid order",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Show preview only",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create unpaid order": {
+      "main": [
+        [
+          {
+            "node": "Return checkout link",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true
+  }
+}
