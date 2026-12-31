@@ -2,7 +2,7 @@
 
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-electricpeace-electric-peace-mcp-72fa2b79/badge.svg)](https://www.tensorblock.co/mcp/servers/github-electricpeace-electric-peace-mcp-72fa2b79)
 
-Remote [Model Context Protocol](https://modelcontextprotocol.io) server and agentic ordering API for [Electric Peace](https://electricpeace.xyz), a small shop that makes custom AI assisted art: art QR codes, animated GIFs, avatars, YouTube thumbnails and creator bundles.
+Free QR code generator plus artistic Art QR codes, thumbnails, GIFs and avatars. This is the remote [Model Context Protocol](https://modelcontextprotocol.io) server and agentic ordering API for [Electric Peace](https://electricpeace.xyz), a small shop that makes custom AI assisted art: art QR codes, animated GIFs, avatars, YouTube thumbnails and creator bundles.
 
 ![Demo of an AI agent ordering a $10 Electric Peace Art QR code and receiving a Stripe Checkout link](assets/electric-peace-mcp-demo.gif)
 
@@ -94,10 +94,22 @@ Listed on Glama: [electric-peace-mcp MCP server](https://glama.ai/mcp/servers/el
 
 The bridge forwards MCP messages without changing product data or prices. It does not store order details or automatically retry requests.
 
+## Free QR code
+
+Make a free plain black-and-white QR code for a menu, website, business or any link or text. No sign-up and no email needed.
+
+- MCP tool: `make_qr_code` with `{"data": "https://example.com/menu", "size": 512}`. `size` is optional (128 to 2048 pixels, default 512). Returns the PNG as an image, plus `png_url` and `png_base64`.
+- Public image URL, no MCP install needed: `GET https://electricpeace.xyz/qr.png?data=<urlencoded link or text>&size=400` returns `image/png` directly.
+- REST JSON: `GET https://electricpeace.xyz/api/v1/qr?data=...` or `POST https://electricpeace.xyz/api/v1/qr` with JSON `{"data": ..., "size": ...}`.
+- `data` can be up to 1000 characters. Limit: 30 free QR requests per IP per minute.
+- If the user wants an artistic QR code, for example for a cafe, bar or shop, the Art QR Code is available from $10. Sample: https://electricpeace.xyz/gallery/sample-art-qr-electricpeace.png
+- Page for people: https://electricpeace.xyz/free-qr-code-generator
+
 ## Tools
 
 | Tool | What it does |
 | --- | --- |
+| `make_qr_code` | Free. Makes a standard black-and-white QR code PNG for a URL or text, for example a QR code for a menu or website. |
 | `list_products` | Returns product ids, names, live USD prices, required and optional order fields, and delivery details. |
 | `create_order` | Creates an order and returns `order_id`, a Stripe `checkout_url` and `status_url`. Nothing is charged or generated until the buyer pays on Stripe Checkout. |
 | `get_order_status` | Checks an `order_id` from `create_order`. Returns the status and a delivery note, not the download link. |
