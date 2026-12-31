@@ -113,12 +113,15 @@ Make a free plain black-and-white QR code for a menu, website, business or any l
 | `list_products` | Returns product ids, names, live USD prices, required and optional order fields, and delivery details. |
 | `create_order` | Creates an order and returns `order_id`, a Stripe `checkout_url` and `status_url`. Nothing is charged or generated until the buyer pays on Stripe Checkout. |
 | `get_order_status` | Checks an `order_id` from `create_order`. Returns the status and a delivery note, not the download link. |
+| `order_website_asset_pack` | Creates a $15 USD Stripe Checkout link for the Website Asset Pack: transparent PNG logo, square icon, full favicon set, 1200x630 social image, manifest and HTML snippet in one zip. |
+| `order_qr_table_sign` | Creates a $15 USD Stripe Checkout link for the Printable Art QR Table Sign: a scannable Art QR PNG plus ready-to-print US Letter and A4 counter sign and table tent PDFs, for a URL or Wi-Fi. |
+| `order_emote_pack` | Creates a $10 USD Stripe Checkout link for the Twitch / Discord Emote Pack: 6 custom transparent PNG emotes sized for Twitch (28, 56, 112 px) and Discord (128 px) in one zip. |
 
 `create_order` inputs:
 
 | Field | Used by | Notes |
 | --- | --- | --- |
-| `product_id` | all | One of `art_qr`, `gif`, `avatar`, `thumb_basic`, `thumb_3pack`, `thumb_5pack`, `gamer_kit`, `starter_pack`. |
+| `product_id` | all | One of `art_qr`, `gif`, `avatar`, `thumb_basic`, `thumb_3pack`, `thumb_5pack`, `gamer_kit`, `starter_pack`. The Website Asset Pack (`website_asset_pack`, $15), Printable Art QR Table Sign (`qr_table_sign`, $15) and Twitch / Discord Emote Pack (`emote_pack`, $10) have their own order tools above, and `create_order` accepts them too. |
 | `customer_email` | all | Where the finished files are emailed. |
 | `prompt` | most products | Plain words description of the art, 3 to 400 characters. |
 | `target_url` | `art_qr`, `starter_pack` | The link the QR code opens. |
