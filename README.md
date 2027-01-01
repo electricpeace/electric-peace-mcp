@@ -111,7 +111,9 @@ Make a free plain black-and-white QR code for a menu, website, business or any l
 | Tool | What it does |
 | --- | --- |
 | `make_qr_code` | Free. Makes a standard black-and-white QR code PNG for a URL or text, for example a QR code for a menu or website. |
-| `list_products` | Returns product ids, names, live USD prices, required and optional order fields, and delivery details. |
+| `list_products` | Returns product ids, names, live USD prices, required and optional order fields, and delivery details for all 11 products. |
+| `recommend_products` | Free. Reads a website, YouTube channel or social profile (`url`) and recommends the best-fit Electric Peace products, with reasons, live prices and product URLs. |
+| `preview` | Free. Makes a watermarked Art QR preview for a website (`url`) or a Wi-Fi network (`wifi`: `ssid`, `password`, `security`). Returns `preview_image_url`, `mockup_image_url` when available, and `buy_url`. Limited to 10 per client per hour. |
 | `create_order` | Creates an order and returns `order_id`, a Stripe `checkout_url` and `status_url`. Nothing is charged or generated until the buyer pays on Stripe Checkout. |
 | `get_order_status` | Checks an `order_id` from `create_order`. Returns the status and a delivery note, not the download link. |
 | `order_website_asset_pack` | Creates a $15 USD Stripe Checkout link for the Website Asset Pack: transparent PNG logo, square icon, full favicon set, 1200x630 social image, manifest and HTML snippet in one zip. |
@@ -165,12 +167,18 @@ An art QR code needs `prompt` and one of `target_url`, `target_email`, or `socia
 | `thumb_5pack` | YouTube Thumbnail 5-Pack | $20 |
 | `gamer_kit` | Gamer Identity Kit | $15 |
 | `starter_pack` | YouTuber Starter Pack | $25 |
+| `website_asset_pack` | Website Asset Pack | $15 |
+| `qr_table_sign` | Printable Art QR Table Sign | $15 |
+| `emote_pack` | Twitch / Discord Emote Pack | $10 |
 
 Website checkout only (not orderable through MCP or the API): custom graphic tees from $19.99, custom mugs $12.99, Creator Pass $12/month.
 
 ## REST API
 
 The same flow is available over HTTP.
+
+- `GET /api/v1/recommend?url=<website>` (or `POST` with JSON `{"url": ...}`): same as `recommend_products`. Limited to 60 per client per hour.
+- `POST /api/v1/preview` with JSON `{"url": ...}` or `{"wifi": {"ssid": ..., "password": ..., "security": "WPA"}}`: same as `preview`. Limited to 10 per client per hour.
 
 ```bash
 # Catalog
