@@ -1,6 +1,7 @@
 # Electric Peace MCP Server
 
 [![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-electricpeace-electric-peace-mcp-72fa2b79/badge.svg)](https://www.tensorblock.co/mcp/servers/github-electricpeace-electric-peace-mcp-72fa2b79)
+[![M8ven Score](https://m8ven.ai/badge/mcp/electricpeace-electric-peace-mcp-vgd7yg?v=c879676d7045d614aec0e90385559596)](https://m8ven.ai/mcp/electricpeace-electric-peace-mcp-vgd7yg?s=readme&mp=tqyv00.xpyI9Qa4utdTwP9t2myBST)
 
 Free QR code generator plus artistic Art QR codes, thumbnails, GIFs and avatars. This is the remote [Model Context Protocol](https://modelcontextprotocol.io) server and agentic ordering API for [Electric Peace](https://electricpeace.xyz), a small shop that makes custom AI assisted art: art QR codes, animated GIFs, avatars, YouTube thumbnails and creator bundles.
 
