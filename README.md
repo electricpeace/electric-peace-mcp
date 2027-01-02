@@ -117,14 +117,14 @@ Make a free plain black-and-white QR code for a menu, website, business or any l
 | `create_order` | Creates an order and returns `order_id`, a Stripe `checkout_url` and `status_url`. Nothing is charged or generated until the buyer pays on Stripe Checkout. |
 | `get_order_status` | Checks an `order_id` from `create_order`. Returns the status and a delivery note, not the download link. |
 | `order_website_asset_pack` | Creates a $15 USD Stripe Checkout link for the Website Asset Pack: transparent PNG logo, square icon, full favicon set, 1200x630 social image, manifest and HTML snippet in one zip. |
-| `order_qr_table_sign` | Creates a $15 USD Stripe Checkout link for the Printable Art QR Table Sign: a scannable Art QR PNG plus ready-to-print US Letter and A4 counter sign and table tent PDFs, for a URL or Wi-Fi. |
+| `order_qr_table_sign` | Deprecated. The printable sign is now included with the $10 Art QR Code. Still callable for older clients: it creates a $10 USD Stripe Checkout link for the Art QR Code (full-size PNG plus print-ready US Letter and A4 counter sign and table tent PDFs, for a URL or Wi-Fi). |
 | `order_emote_pack` | Creates a $10 USD Stripe Checkout link for the Twitch / Discord Emote Pack: 6 custom transparent PNG emotes sized for Twitch (28, 56, 112 px) and Discord (128 px) in one zip. |
 
 `create_order` inputs:
 
 | Field | Used by | Notes |
 | --- | --- | --- |
-| `product_id` | all | One of `art_qr`, `gif`, `avatar`, `thumb_basic`, `thumb_3pack`, `thumb_5pack`, `gamer_kit`, `starter_pack`. The Website Asset Pack (`website_asset_pack`, $15), Printable Art QR Table Sign (`qr_table_sign`, $15) and Twitch / Discord Emote Pack (`emote_pack`, $10) have their own order tools above, and `create_order` accepts them too. |
+| `product_id` | all | One of `art_qr`, `gif`, `avatar`, `thumb_basic`, `thumb_3pack`, `thumb_5pack`, `gamer_kit`, `starter_pack`. The Website Asset Pack (`website_asset_pack`, $15) and Twitch / Discord Emote Pack (`emote_pack`, $10) have their own order tools above, and `create_order` accepts them too. |
 | `customer_email` | all | Where the finished files are emailed. |
 | `prompt` | most products | Plain words description of the art, 3 to 400 characters. |
 | `target_url` | `art_qr`, `starter_pack` | The link the QR code opens. |
@@ -159,7 +159,7 @@ An art QR code needs `prompt` and one of `target_url`, `target_email`, or `socia
 
 | product_id | Product | Price |
 | --- | --- | --- |
-| `art_qr` | Art QR Code (digital) | $10 |
+| `art_qr` | Art QR Code (full-size PNG plus print-ready sign PDFs) | $10 |
 | `gif` | Custom Animated GIF | $10 |
 | `avatar` | Custom Avatar | $10 |
 | `thumb_basic` | YouTube Thumbnail Basic | $5 |
@@ -168,7 +168,7 @@ An art QR code needs `prompt` and one of `target_url`, `target_email`, or `socia
 | `gamer_kit` | Gamer Identity Kit | $15 |
 | `starter_pack` | YouTuber Starter Pack | $25 |
 | `website_asset_pack` | Website Asset Pack | $15 |
-| `qr_table_sign` | Printable Art QR Table Sign | $15 |
+| `qr_table_sign` | Deprecated alias of `art_qr` (sign included) | $10 |
 | `emote_pack` | Twitch / Discord Emote Pack | $10 |
 
 Website checkout only (not orderable through MCP or the API): custom graphic tees from $19.99, custom mugs $12.99, Creator Pass $12/month.
